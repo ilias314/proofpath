@@ -1,11 +1,10 @@
 import { Link, NavLink, Outlet } from 'react-router'
 
 const items = [
-  { to: '/', label: 'Today' },
-  { to: '/gaps', label: 'Gaps' },
+  { to: '/', label: 'Home' },
   { to: '/postings', label: 'Postings' },
-  { to: '/applications', label: 'Applications' },
-  { to: '/profile', label: 'Profile' },
+  { to: '/gaps', label: 'Gaps' },
+  { to: '/profile', label: 'My skills' },
   { to: '/settings', label: 'Settings' },
 ]
 
@@ -30,7 +29,7 @@ export function AppLayout() {
                     to={item.to}
                     end={item.to === '/'}
                     className={({ isActive }) =>
-                      `flex min-h-12 items-center px-1.5 text-xs md:min-h-10 md:px-3 md:text-sm ${isActive ? 'font-medium text-text' : 'text-muted hover:text-text'}`
+                      `flex min-h-12 items-center px-2 text-sm md:min-h-10 md:px-3 ${isActive ? 'font-medium text-text' : 'text-muted hover:text-text'}`
                     }
                   >
                     {item.label}

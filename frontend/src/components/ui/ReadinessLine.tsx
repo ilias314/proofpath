@@ -1,5 +1,10 @@
 import type { Readiness } from '../../lib/schemas'
 
+function counts(readiness: Readiness) {
+  const unmapped = readiness.unmapped > 0 ? `, ${readiness.unmapped} not in the skill list` : ''
+  return `${readiness.mustMet} of ${readiness.mustTotal} must-haves${unmapped}`
+}
+
 export function ReadinessLine({ readiness }: { readiness: Readiness }) {
   if (readiness.score === null) {
     return <span className="text-muted">No score yet</span>
@@ -7,12 +12,7 @@ export function ReadinessLine({ readiness }: { readiness: Readiness }) {
   return (
     <span className="tabular-nums">
       <span className="font-semibold">{readiness.score} %</span>
-      <span className="text-muted">
-        {' '}
-        · {readiness.mustMet} of {readiness.mustTotal} must-haves · {readiness.demonstrated}{' '}
-        demonstrated
-        {readiness.unmapped > 0 && ` · ${readiness.unmapped} not mapped`}
-      </span>
+      <span className="text-muted"> ready, {counts(readiness)}</span>
     </span>
   )
 }
@@ -20,19 +20,12 @@ export function ReadinessLine({ readiness }: { readiness: Readiness }) {
 /** The large version for the top of a posting. */
 export function ReadinessScore({ readiness }: { readiness: Readiness }) {
   if (readiness.score === null) {
-    return <p className="text-muted">No score yet</p>
+    return <p className="text-muted">No score yet. It appears once there are requirements.</p>
   }
   return (
-    <div>
-      <p className="text-6xl font-semibold tracking-tight tabular-nums md:text-7xl">
-        {readiness.score}
-        <span className="ml-1 text-3xl text-muted">%</span>
-      </p>
-      <p className="mt-1 text-muted">
-        {readiness.mustMet} of {readiness.mustTotal} must-haves · {readiness.demonstrated}{' '}
-        demonstrated
-        {readiness.unmapped > 0 && ` · ${readiness.unmapped} not mapped`}
-      </p>
-    </div>
+    <p className="flex flex-wrap items-baseline gap-x-4 tabular-nums">
+      <span className="text-6xl font-semibold tracking-tight md:text-7xl">{readiness.score} %</span>
+      <span className="text-muted">ready, {counts(readiness)}</span>
+    </p>
   )
 }

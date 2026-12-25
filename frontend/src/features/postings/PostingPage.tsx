@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
+import { RequirementMeter } from '../../components/ui/Meter'
 import { ErrorNotice, Loading } from '../../components/ui/Notice'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { ReadinessScore } from '../../components/ui/ReadinessLine'
@@ -23,6 +24,9 @@ const createdSkillSchema = z.object({ slug: z.string(), name: z.string() })
 
 export function PostingPage() {
   const { id = '' } = useParams()
+  const location = useLocation()
+  const notice = z.object({ notice: z.string() }).safeParse(location.state).data?.notice
+  const [editing, setEditing] = useState(false)
   const url = `/api/postings/${encodeURIComponent(id)}`
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -53,11 +57,12 @@ export function PostingPage() {
     onError: () => queryClient.invalidateQueries({ queryKey: ['ai'] }),
   })
   const update = useMutation({
-    mutationFn: (status: Detail['summary']['status']) =>
+    mutationFn: (changes: Partial<Pick<Detail['summary'], 'status' | 'title' | 'company'>>) =>
       sendJson('PUT', url, detailSchema, {
         title: posting.data?.summary.title,
         company: posting.data?.summary.company,
-        status,
+        status: posting.data?.summary.status,
+        ...changes,
       }),
     onSuccess: refresh,
   })
@@ -96,8 +101,6 @@ export function PostingPage() {
     },
   })
 
-  const [newSkill, setNewSkill] = useState('')
-
   if (posting.isPending) {
     return <Loading />
   }
@@ -106,18 +109,50 @@ export function PostingPage() {
   }
   const { summary, requirements, text, droppedTerms } = posting.data
   const busy = change.isPending || remove.isPending || createSkill.isPending
+  const isTarget = summary.status === 'TARGET'
+  const unknown = requirements.filter((item) => item.status === 'UNKNOWN')
+  const known = requirements.filter((item) => item.status !== 'UNKNOWN')
+  const groups = [
+    ['Must-have', known.filter((item) => item.importance === 'MUST')],
+    ['Nice-to-have', known.filter((item) => item.importance === 'NICE')],
+  ] as const
+  const row = (requirement: (typeof requirements)[number]) => (
+    <RequirementRow
+      key={requirement.id}
+      requirement={requirement}
+      skills={skills.data ?? []}
+      busy={busy}
+      editing={editing}
+      onChange={(next) => {
+        change.mutate({ requirementId: requirement.id, change: next })
+      }}
+      onRemove={() => {
+        remove.mutate(requirement.id)
+      }}
+      onCreateSkill={(name) => {
+        createSkill.mutate({ requirementId: requirement.id, name })
+      }}
+    />
+  )
 
   return (
     <>
+      <Link to="/postings" className={`${linkButton} mb-4`}>
+        ‹ All postings
+      </Link>
       <PageHeader
         title={summary.title ?? 'Untitled posting'}
-        subtitle={[summary.company, summary.location].filter(Boolean).join(' · ')}
+        subtitle={[summary.company, summary.location].filter(Boolean).join(', ')}
       />
+
       <div className="mb-8">
         <ReadinessScore readiness={summary.readiness} />
+        <div className="mt-4">
+          <RequirementMeter requirements={requirements} />
+        </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {!summary.analysed && (
           <button
             type="button"
@@ -132,85 +167,93 @@ export function PostingPage() {
         )}
         <button
           type="button"
-          className={button}
-          aria-pressed={summary.status === 'TARGET'}
+          className={summary.analysed && !isTarget ? primaryButton : button}
+          aria-pressed={isTarget}
           onClick={() => {
-            update.mutate(summary.status === 'TARGET' ? 'SAVED' : 'TARGET')
+            update.mutate({ status: isTarget ? 'SAVED' : 'TARGET' })
           }}
         >
-          {summary.status === 'TARGET' ? '★ Target' : '☆ Mark as target'}
-        </button>
-        <button
-          type="button"
-          className={button}
-          onClick={() => {
-            update.mutate(summary.status === 'DISMISSED' ? 'SAVED' : 'DISMISSED')
-          }}
-        >
-          {summary.status === 'DISMISSED' ? 'Undo dismiss' : 'Dismiss'}
-        </button>
-        <button
-          type="button"
-          className={`${linkButton} ml-auto text-danger`}
-          onClick={() => {
-            if (window.confirm('Delete this posting and its requirements?')) {
-              destroy.mutate()
-            }
-          }}
-        >
-          Delete
+          {isTarget ? '✓ Target' : 'Set as target'}
         </button>
       </div>
+      <p className="mt-2 max-w-prose text-muted">
+        {isTarget
+          ? 'This posting counts towards your gaps.'
+          : 'Targets are the postings you are working towards. They decide your gaps.'}
+      </p>
       {!summary.analysed && (
-        <p className="mb-4 max-w-prose text-muted">
+        <p className="max-w-prose text-muted">
           {ai.data?.provider === 'anthropic'
             ? 'Analysing sends this posting and the skill list to the Claude API. Your profile is not sent.'
             : 'Analysis runs on your computer. It is free and can take a minute the first time.'}
+        </p>
+      )}
+
+      {notice !== undefined && !summary.analysed && !analyse.isError && (
+        <p role="alert" className="mt-2 text-danger">
+          {notice}
         </p>
       )}
       {[analyse, update, change, remove, createSkill, add, destroy].map((mutation, index) => (
         <ErrorNotice key={index} error={mutation.error} />
       ))}
       {droppedTerms.length > 0 && (
-        <p className="mb-4 text-warning">
+        <p className="mt-2 text-warning">
           Left out because the text does not contain them: {droppedTerms.join(', ')}
         </p>
       )}
 
-      <div className="mt-10 grid items-start gap-4 lg:grid-cols-2">
-        <section className={panel} aria-labelledby="requirements-heading">
+      <section className={`${panel} mt-8`} aria-labelledby="requirements-heading">
+        <div className="flex items-center justify-between gap-3">
           <h2 id="requirements-heading" className={heading}>
-            Requirements
+            What they ask for
           </h2>
-          {requirements.length === 0 && <p className="text-muted">None yet.</p>}
-          <ul className={list}>
-            {requirements.map((requirement) => (
-              <RequirementRow
-                key={requirement.id}
-                requirement={requirement}
-                skills={skills.data ?? []}
-                busy={busy}
-                onChange={(next) => {
-                  change.mutate({ requirementId: requirement.id, change: next })
-                }}
-                onRemove={() => {
-                  remove.mutate(requirement.id)
-                }}
-                onCreateSkill={(name) => {
-                  createSkill.mutate({ requirementId: requirement.id, name })
-                }}
-              />
-            ))}
-          </ul>
+          {requirements.length > 0 && (
+            <button
+              type="button"
+              className={linkButton}
+              onClick={() => {
+                setEditing(!editing)
+              }}
+            >
+              {editing ? 'Done' : 'Edit'}
+            </button>
+          )}
+        </div>
+        {requirements.length === 0 ? (
+          <p className="text-muted">Nothing yet. Analyse the posting or add skills below.</p>
+        ) : (
+          <p className="text-muted">Set your level next to each skill.</p>
+        )}
+        {groups.map(
+          ([label, items]) =>
+            items.length > 0 && (
+              <div key={label} className="mt-5">
+                <h3 className="font-semibold">{label}</h3>
+                <ul className={list}>{items.map(row)}</ul>
+              </div>
+            ),
+        )}
+        {unknown.length > 0 && (
+          <details className="mt-5 border-t border-border/60 pt-3">
+            <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+              Not in the skill list ({unknown.length})
+            </summary>
+            <p className="text-muted">
+              These do not count towards your score. Match the ones that matter and ignore the rest.
+            </p>
+            <ul className={list}>{unknown.map(row)}</ul>
+          </details>
+        )}
+        {(editing || requirements.length === 0) && (
           <label className="mt-4 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
-            Add by hand
+            Add a skill
             <select
               className={control}
-              value={newSkill}
+              value=""
               disabled={add.isPending}
               onChange={(event) => {
                 const skill = skills.data?.find((item) => item.slug === event.target.value)
-                setNewSkill('')
                 if (skill) {
                   add.mutate({ rawText: skill.name, skillSlug: skill.slug, importance: 'MUST' })
                 }
@@ -224,15 +267,72 @@ export function PostingPage() {
               ))}
             </select>
           </label>
-        </section>
+        )}
+      </section>
 
-        <section className={panel} aria-labelledby="source-heading">
-          <h2 id="source-heading" className={`${heading} mb-3`}>
-            Original text
-          </h2>
+      <details className={`${panel} mt-4`}>
+        <summary className="cursor-pointer text-xl font-semibold">Original text</summary>
+        <div className="mt-4">
           <PostingSource text={text} quotes={requirements.map((item) => item.rawText)} />
-        </section>
-      </div>
+        </div>
+      </details>
+
+      <details className={`${panel} mt-4`}>
+        <summary className="cursor-pointer text-xl font-semibold">Title, dismiss or delete</summary>
+        <form
+          key={`${summary.title ?? ''}|${summary.company ?? ''}`}
+          className="mt-4 flex flex-wrap items-end gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const data = new FormData(event.currentTarget)
+            update.mutate({ title: field(data, 'title'), company: field(data, 'company') })
+          }}
+        >
+          <label className="flex flex-col gap-1">
+            Title
+            <input name="title" maxLength={200} className={control} defaultValue={summary.title ?? ''} />
+          </label>
+          <label className="flex flex-col gap-1">
+            Company
+            <input
+              name="company"
+              maxLength={200}
+              className={control}
+              defaultValue={summary.company ?? ''}
+            />
+          </label>
+          <button type="submit" className={button}>
+            Save
+          </button>
+        </form>
+        <div className="mt-4 flex gap-6 border-t border-border/60 pt-2">
+          <button
+            type="button"
+            className={linkButton}
+            onClick={() => {
+              update.mutate({ status: summary.status === 'DISMISSED' ? 'SAVED' : 'DISMISSED' })
+            }}
+          >
+            {summary.status === 'DISMISSED' ? 'Undo dismiss' : 'Dismiss'}
+          </button>
+          <button
+            type="button"
+            className={`${linkButton} text-danger`}
+            onClick={() => {
+              if (window.confirm('Delete this posting and its requirements?')) {
+                destroy.mutate()
+              }
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      </details>
     </>
   )
+}
+
+function field(data: FormData, name: string): string {
+  const value = data.get(name)
+  return typeof value === 'string' ? value : ''
 }

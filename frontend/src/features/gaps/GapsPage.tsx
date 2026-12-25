@@ -1,67 +1,50 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { LevelBadge } from '../../components/ui/LevelBadge'
+import { LevelSelect } from '../../components/ui/LevelSelect'
 import { ErrorNotice, Loading } from '../../components/ui/Notice'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { ReadinessLine } from '../../components/ui/ReadinessLine'
-import { heading, list, panel } from '../../components/ui/styles'
-import { getJson } from '../../lib/api'
-import { gapsSchema } from '../../lib/schemas'
+import { list, panel, primaryButton } from '../../components/ui/styles'
+import { useGaps } from '../../lib/queries'
 
 export function GapsPage() {
-  const gaps = useQuery({ queryKey: ['gaps'], queryFn: () => getJson('/api/gaps', gapsSchema) })
+  const gaps = useGaps()
+  const targets = gaps.data?.targets.length ?? 0
 
   return (
     <>
       <PageHeader
         title="Gaps"
-        subtitle="What your target postings ask for that you have not shown."
+        subtitle="Skills your target postings ask for that you cannot show yet. The most wanted come first."
       />
       {gaps.isPending && <Loading />}
       <ErrorNotice error={gaps.error} />
-      {gaps.data && gaps.data.targets.length === 0 && (
-        <p className="text-muted">
-          No gaps to show.{' '}
-          <Link to="/postings" className="text-accent">
-            Mark a posting as a target
-          </Link>{' '}
-          first.
-        </p>
+      {gaps.data && targets === 0 && (
+        <>
+          <p className="mb-4 text-muted">Set a posting as a target to see your gaps.</p>
+          <Link to="/postings" className={primaryButton}>
+            Choose a posting
+          </Link>
+        </>
       )}
-      {gaps.data && gaps.data.targets.length > 0 && (
-        <div>
-          <ul className="mb-12 grid gap-4 md:grid-cols-2">
-            {gaps.data.targets.map((target) => (
-              <li key={target.id} className={panel}>
-                <Link
-                  to={`/postings/${target.id}`}
-                  className="text-xl font-semibold tracking-tight hover:text-accent"
-                >
-                  {target.title ?? 'Untitled posting'}
-                </Link>
-                {target.company !== null && <span className="text-muted"> · {target.company}</span>}
-                <div>
-                  <ReadinessLine readiness={target.readiness} />
-                </div>
-              </li>
-            ))}
-          </ul>
-          <h2 className={`${heading} mb-2`}>Not yet shown</h2>
-          {gaps.data.skills.length === 0 && (
-            <p className="text-muted">Every mapped requirement is tested or demonstrated.</p>
-          )}
-          <ul className={list}>
-            {gaps.data.skills.map((gap) => (
-              <li key={gap.skillSlug} className="flex flex-wrap justify-between gap-2 py-4">
-                <span className="font-medium">{gap.skillName}</span>
+      {gaps.data && targets > 0 && gaps.data.skills.length === 0 && (
+        <p className="text-muted">You can show everything your targets ask for.</p>
+      )}
+      {gaps.data && gaps.data.skills.length > 0 && (
+        <ul className={`${panel} ${list}`}>
+          {gaps.data.skills.map((gap) => (
+            <li
+              key={gap.skillSlug}
+              className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+            >
+              <span>
+                <span className="block font-medium">{gap.skillName}</span>
                 <span className="text-muted">
-                  asked by {gap.postings} of {gaps.data.targets.length} ·{' '}
-                  <LevelBadge level={gap.level} />
+                  Asked by {gap.postings} of {targets} {targets === 1 ? 'target' : 'targets'}
                 </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+              </span>
+              <LevelSelect slug={gap.skillSlug} name={gap.skillName} level={gap.level} />
+            </li>
+          ))}
+        </ul>
       )}
     </>
   )

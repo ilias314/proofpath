@@ -6,20 +6,23 @@ Calm, precise and fast, in the class of Linear and Things. The interface answers
 
 ## 2. Navigation
 
-A frosted top bar with the name on the left and the sections on the right. Below 768 px the sections move to a bar at the bottom. Content sits in one centred column, at most 1024 px wide, with large page headlines.
+A frosted top bar; below 768 px a bar at the bottom. Five entries, and a page appears in the menu only once it does something.
 
 ```text
-Today          (start page)
-Gaps
-Postings       (list, search, report)
-Applications
-Profile        (facts, skills and evidence, interview)
-Settings       (AI key status, spend and cap, data export and deletion)
+Home        (the next step: add skills, add a posting, choose a target; then progress)
+Postings    (paste, add and analyse in one action, report)
+Gaps        (what targets ask for, with the level editable in place)
+My skills   (your skills, then one-click adding)
+Settings    (AI status, spend and cap, appearance)
 ```
 
-Documents are opened from a posting or application, not from a separate section. `Ctrl+K` opens a command menu (go to, paste posting, start quiz) from milestone 8.
+Today (daily plan) and Applications return to the menu with their milestones.
+
+**Rules.** Each screen has one primary action. A level can be set wherever a skill is shown. Correction controls stay behind "Edit". Terms outside the skill list are collapsed.
 
 ## 3. Screens
+
+The Today, Applications, Proof and posting search sketches below are for later milestones.
 
 ### Today
 ```text
