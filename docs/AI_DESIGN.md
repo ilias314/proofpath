@@ -2,6 +2,8 @@
 
 Provider facts below were checked against the Claude API documentation in December 2026. Re-check them at the start of each milestone that uses them.
 
+**Current default: Ollama** with `qwen2.5-coder:7b`, free and local (decision D18). The provider, model and price details below describe the optional Claude API.
+
 ## 1. Principles
 
 1. Code decides, the model proposes. Scores, levels, planning and spending limits are Java rules.
@@ -76,6 +78,8 @@ The daily plan uses **no AI**: it picks study task templates by gap priority, pr
 - **User confirms:** editable list.
 - **Cache:** by text hash; never analysed twice.
 - **Failure:** keep the pasted text, offer retry or adding requirements by hand.
+
+**Implementation notes (milestone 2).** Runs inside the request. The prompt is in `backend/src/main/resources/prompts/posting-analysis.txt`. No prompt caching yet, and no server-side refusal fallback, which the small model does not offer: add it before switching this flow to the default model.
 
 ### A4. Job search
 - **In:** role, locations, start window, skill names, excluded companies. No CV, no personal data.

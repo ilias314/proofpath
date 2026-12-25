@@ -1,9 +1,6 @@
 package app.proofpath.ai;
 
-import org.springframework.data.repository.Repository;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-interface AppSettingRepository extends Repository<AppSetting, String> {
-
-    Optional<AppSetting> findById(String key);
+interface AppSettingRepository extends JpaRepository<AppSetting, String> {
 }

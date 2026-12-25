@@ -1,0 +1,313 @@
+# Reviewed like code. Loaded into the database on start; see CatalogLoader.
+- slug: java
+  name: "Java"
+  category: Languages
+  aliases: ["java 17", "java 21", "core java", "java se"]
+- slug: kotlin
+  name: "Kotlin"
+  category: Languages
+  aliases: []
+- slug: python
+  name: "Python"
+  category: Languages
+  aliases: ["python 3"]
+- slug: javascript
+  name: "JavaScript"
+  category: Languages
+  aliases: ["js", "ecmascript"]
+- slug: typescript
+  name: "TypeScript"
+  category: Languages
+  aliases: ["ts"]
+- slug: go
+  name: "Go"
+  category: Languages
+  aliases: ["golang"]
+- slug: c-sharp
+  name: "C#"
+  category: Languages
+  aliases: ["csharp", ".net c#"]
+- slug: cpp
+  name: "C++"
+  category: Languages
+  aliases: ["cpp", "c/c++"]
+- slug: rust
+  name: "Rust"
+  category: Languages
+  aliases: []
+- slug: php
+  name: "PHP"
+  category: Languages
+  aliases: []
+- slug: sql
+  name: "SQL"
+  category: Languages
+  aliases: ["structured query language", "sql-kenntnisse"]
+- slug: shell
+  name: "Shell scripting"
+  category: Languages
+  aliases: ["bash", "shell", "shell-skripte"]
+- slug: spring-boot
+  name: "Spring Boot"
+  category: Java ecosystem
+  aliases: ["springboot", "spring-boot"]
+- slug: spring
+  name: "Spring Framework"
+  category: Java ecosystem
+  aliases: ["spring", "spring mvc", "spring core"]
+- slug: spring-security
+  name: "Spring Security"
+  category: Java ecosystem
+  aliases: []
+- slug: jpa-hibernate
+  name: "JPA and Hibernate"
+  category: Java ecosystem
+  aliases: ["jpa", "hibernate", "orm", "spring data jpa"]
+- slug: maven
+  name: "Maven"
+  category: Java ecosystem
+  aliases: ["apache maven"]
+- slug: gradle
+  name: "Gradle"
+  category: Java ecosystem
+  aliases: []
+- slug: junit
+  name: "JUnit"
+  category: Java ecosystem
+  aliases: ["junit 5"]
+- slug: mockito
+  name: "Mockito"
+  category: Java ecosystem
+  aliases: ["mocking"]
+- slug: rest-api
+  name: "REST APIs"
+  category: Backend
+  aliases: ["rest", "restful", "restful apis", "rest-schnittstellen", "rest api"]
+- slug: graphql
+  name: "GraphQL"
+  category: Backend
+  aliases: []
+- slug: grpc
+  name: "gRPC"
+  category: Backend
+  aliases: []
+- slug: microservices
+  name: "Microservices"
+  category: Backend
+  aliases: ["microservice", "microservice-architektur", "microservices architecture"]
+- slug: authentication
+  name: "Authentication and authorisation"
+  category: Backend
+  aliases: ["oauth", "oauth2", "jwt", "authentifizierung"]
+- slug: openapi
+  name: "OpenAPI"
+  category: Backend
+  aliases: ["swagger", "openapi specification"]
+- slug: nodejs
+  name: "Node.js"
+  category: Backend
+  aliases: ["node", "nodejs", "node js"]
+- slug: django
+  name: "Django"
+  category: Backend
+  aliases: []
+- slug: fastapi
+  name: "FastAPI"
+  category: Backend
+  aliases: []
+- slug: dotnet
+  name: ".NET"
+  category: Backend
+  aliases: ["dotnet", "asp.net", "asp.net core"]
+- slug: websockets
+  name: "WebSockets"
+  category: Backend
+  aliases: ["websocket"]
+- slug: caching
+  name: "Caching"
+  category: Backend
+  aliases: ["cache"]
+- slug: postgresql
+  name: "PostgreSQL"
+  category: Data
+  aliases: ["postgres"]
+- slug: mysql
+  name: "MySQL"
+  category: Data
+  aliases: ["mariadb"]
+- slug: mongodb
+  name: "MongoDB"
+  category: Data
+  aliases: ["mongo"]
+- slug: redis
+  name: "Redis"
+  category: Data
+  aliases: []
+- slug: relational-databases
+  name: "Relational databases"
+  category: Data
+  aliases: ["rdbms", "databases", "datenbanken", "relationale datenbanken"]
+- slug: data-modelling
+  name: "Data modelling"
+  category: Data
+  aliases: ["datenmodellierung", "data modeling", "database design"]
+- slug: db-migrations
+  name: "Database migrations"
+  category: Data
+  aliases: ["flyway", "liquibase"]
+- slug: elasticsearch
+  name: "Elasticsearch"
+  category: Data
+  aliases: ["opensearch"]
+- slug: kafka
+  name: "Apache Kafka"
+  category: Data
+  aliases: ["kafka"]
+- slug: rabbitmq
+  name: "RabbitMQ"
+  category: Data
+  aliases: ["message queues", "messaging"]
+- slug: git
+  name: "Git"
+  category: DevOps and cloud
+  aliases: ["versionsverwaltung", "version control"]
+- slug: github-actions
+  name: "GitHub Actions"
+  category: DevOps and cloud
+  aliases: []
+- slug: ci-cd
+  name: "CI/CD"
+  category: DevOps and cloud
+  aliases: ["continuous integration", "continuous delivery", "ci/cd pipelines"]
+- slug: jenkins
+  name: "Jenkins"
+  category: DevOps and cloud
+  aliases: []
+- slug: gitlab-ci
+  name: "GitLab CI"
+  category: DevOps and cloud
+  aliases: ["gitlab ci/cd"]
+- slug: docker
+  name: "Docker"
+  category: DevOps and cloud
+  aliases: ["containerisation", "containerization", "containerisierung"]
+- slug: kubernetes
+  name: "Kubernetes"
+  category: DevOps and cloud
+  aliases: ["k8s"]
+- slug: linux
+  name: "Linux"
+  category: DevOps and cloud
+  aliases: ["unix"]
+- slug: aws
+  name: "AWS"
+  category: DevOps and cloud
+  aliases: ["amazon web services"]
+- slug: azure
+  name: "Microsoft Azure"
+  category: DevOps and cloud
+  aliases: ["azure"]
+- slug: gcp
+  name: "Google Cloud"
+  category: DevOps and cloud
+  aliases: ["gcp", "google cloud platform"]
+- slug: terraform
+  name: "Terraform"
+  category: DevOps and cloud
+  aliases: ["infrastructure as code", "iac"]
+- slug: monitoring
+  name: "Monitoring and observability"
+  category: DevOps and cloud
+  aliases: ["monitoring", "observability", "prometheus", "grafana"]
+- slug: logging
+  name: "Logging"
+  category: DevOps and cloud
+  aliases: []
+- slug: nginx
+  name: "Nginx"
+  category: DevOps and cloud
+  aliases: []
+- slug: networking
+  name: "Networking basics"
+  category: DevOps and cloud
+  aliases: ["http", "tcp/ip", "netzwerkgrundlagen"]
+- slug: oop
+  name: "Object-oriented programming"
+  category: Practices
+  aliases: ["oop", "objektorientierte programmierung", "object oriented design"]
+- slug: design-patterns
+  name: "Design patterns"
+  category: Practices
+  aliases: ["entwurfsmuster"]
+- slug: clean-code
+  name: "Clean code"
+  category: Practices
+  aliases: []
+- slug: testing
+  name: "Automated testing"
+  category: Practices
+  aliases: ["unit testing", "unit tests", "testing", "testautomatisierung", "integration testing"]
+- slug: tdd
+  name: "Test-driven development"
+  category: Practices
+  aliases: ["tdd"]
+- slug: code-review
+  name: "Code review"
+  category: Practices
+  aliases: ["code reviews"]
+- slug: agile
+  name: "Agile development"
+  category: Practices
+  aliases: ["agile", "scrum", "kanban", "agile methoden"]
+- slug: software-architecture
+  name: "Software architecture"
+  category: Practices
+  aliases: ["softwarearchitektur", "system design"]
+- slug: debugging
+  name: "Debugging"
+  category: Practices
+  aliases: ["fehleranalyse"]
+- slug: security-basics
+  name: "Application security"
+  category: Practices
+  aliases: ["owasp", "security", "it-sicherheit"]
+- slug: documentation
+  name: "Technical documentation"
+  category: Practices
+  aliases: ["dokumentation"]
+- slug: data-structures
+  name: "Data structures"
+  category: Computer science
+  aliases: ["datenstrukturen"]
+- slug: algorithms
+  name: "Algorithms"
+  category: Computer science
+  aliases: ["algorithmen"]
+- slug: concurrency
+  name: "Concurrency"
+  category: Computer science
+  aliases: ["multithreading", "nebenlaeufigkeit", "parallel programming"]
+- slug: operating-systems
+  name: "Operating systems"
+  category: Computer science
+  aliases: ["betriebssysteme"]
+- slug: distributed-systems
+  name: "Distributed systems"
+  category: Computer science
+  aliases: ["verteilte systeme"]
+- slug: react
+  name: "React"
+  category: Frontend
+  aliases: ["react.js", "reactjs"]
+- slug: angular
+  name: "Angular"
+  category: Frontend
+  aliases: []
+- slug: vue
+  name: "Vue"
+  category: Frontend
+  aliases: ["vue.js"]
+- slug: html-css
+  name: "HTML and CSS"
+  category: Frontend
+  aliases: ["html", "css", "html5", "css3"]

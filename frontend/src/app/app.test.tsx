@@ -23,15 +23,15 @@ describe('navigation', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('link', { name: 'Gaps' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Applications' }))
 
-    expect(screen.getByRole('heading', { name: 'Gaps' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Applications' })).toBeInTheDocument()
   })
 })
 
 describe('settings', () => {
   it('shows the cap returned by the server', async () => {
-    stubBudget(Response.json({ monthlyCapUsd: 15 }))
+    stubBudget(Response.json({ monthlyCapUsd: 15, spentThisMonthUsd: 0.25, provider: 'anthropic', model: 'm', ready: false }))
     renderAt('/settings')
 
     expect(await screen.findByText('$15.00')).toBeInTheDocument()
@@ -45,7 +45,7 @@ describe('settings', () => {
   })
 
   it('applies and remembers a manual theme', async () => {
-    stubBudget(Response.json({ monthlyCapUsd: 15 }))
+    stubBudget(Response.json({ monthlyCapUsd: 15, spentThisMonthUsd: 0.25, provider: 'anthropic', model: 'm', ready: false }))
     renderAt('/settings')
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'dark')

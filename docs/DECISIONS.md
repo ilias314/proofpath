@@ -38,6 +38,12 @@ These were not part of product discovery; the owner approved all of them on revi
 | P8 | Evaluation targets in AI_DESIGN §8 | A bar to judge quality against |
 | P9 | Draft emails are not in v1 | Gmail was left out of the v1 extras; follow-up dates remain |
 
+## Changed after review (25 December 2026)
+
+| # | Decision | Why | Cost of the choice |
+|---|---|---|---|
+| D18 | Ollama is the default provider; the Claude API is opt-in. Replaces D8 | A learning project should cost nothing to run | Weaker extraction; needs a capable computer; job search (A4, A5) needs a free search source, to be designed in milestone 6 |
+
 ## Risks
 
 | Risk | Likelihood | Impact | Response |

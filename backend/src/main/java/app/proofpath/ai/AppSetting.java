@@ -16,6 +16,10 @@ class AppSetting {
     protected AppSetting() {
     }
 
+    void change(String value) {
+        this.value = value;
+    }
+
     String value() {
         return value;
     }

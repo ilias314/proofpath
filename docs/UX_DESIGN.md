@@ -6,15 +6,14 @@ Calm, precise and fast, in the class of Linear and Things. The interface answers
 
 ## 2. Navigation
 
-A narrow left sidebar, collapsible; a bottom bar on small screens.
+A frosted top bar with the name on the left and the sections on the right. Below 768 px the sections move to a bar at the bottom. Content sits in one centred column, at most 1024 px wide, with large page headlines.
 
 ```text
-Today          ← start page
+Today          (start page)
 Gaps
 Postings       (list, search, report)
 Applications
 Profile        (facts, skills and evidence, interview)
-───
 Settings       (AI key status, spend and cap, data export and deletion)
 ```
 
@@ -59,22 +58,22 @@ A focused, single-column view without the sidebar. One question at a time for qu
 
 | Token | Light | Dark |
 |---|---|---|
-| Background | `#FCFCFD` | `#0E0F11` |
-| Surface | `#FFFFFF` | `#16181B` |
-| Border | `#E6E7EA` | `#282B30` |
-| Text | `#17181C` | `#ECEDEF` |
-| Muted text | `#5F636B` | `#9DA1A9` |
-| Accent | `#2F5BEA` | `#7C9BFF` |
+| Background | `#F5F5F7` | `#000000` |
+| Surface | `#FFFFFF` | `#1C1C1E` |
+| Border | `#D2D2D7` | `#38383A` |
+| Text | `#1D1D1F` | `#F5F5F7` |
+| Muted text | `#6E6E73` | `#98989D` |
+| Accent | `#0066CC` | `#2997FF` |
 | Positive | `#1A7F4B` | `#4CC38A` |
 | Warning | `#9A5B00` | `#E2A53F` |
 | Danger | `#C4362C` | `#FF7A70` |
 
-Contrast is verified against WCAG AA during milestone 1.
+`tokens.test.ts` checks text colours against WCAG AA.
 
-- **Type:** Inter (bundled, no external font requests), with a system fallback. Sizes 12, 13, 14 (body), 16, 20, 28. Tabular numbers for scores and times.
+- **Type:** the Apple system font where the device has it, otherwise the bundled Inter. No external font requests. Body 15, section headings 20, page headings 36 to 48, the readiness score 60 to 72. Tabular numbers for scores and times.
 - **Spacing:** 4 px base: 4, 8, 12, 16, 24, 32, 48.
-- **Radius:** 6 px controls, 10 px panels.
-- **Elevation:** borders first; shadow only for menus and dialogs.
+- **Radius:** pill buttons, 12 px inputs, 16 px panels.
+- **Elevation:** panels differ from the page by colour alone. No borders or shadows on panels. Shadow only for menus and dialogs.
 - **Motion:** 120–180 ms, ease-out, only to show change; disabled under `prefers-reduced-motion`.
 - **Theme:** follows the system, with a manual override.
 

@@ -99,6 +99,8 @@ A past day with planned tasks and no log or completion is shown as missed; nothi
 
 Prompts and responses are not stored in the call log.
 
+**Built in milestone 2** (`V2__catalog_evidence_postings_ai_log.sql`): `skill`, `skill_alias`, `skill_evidence`, `posting`, `requirement`, `ai_call_log`. The catalog columns `description`, `level_criteria`, `estimated_hours`, `proof_methods`, and the tables for prerequisites and task templates, arrive with the milestones that use them. `posting` also has `analysed_at` and `dropped_terms`; `source`, `url`, `report` and `last_checked_at` arrive with job search. Posting analysis runs inside the request, so there is no `ai_job` table yet.
+
 ## 3. Indexes
 
 - `requirement (posting_id)`, `requirement (skill_id)`

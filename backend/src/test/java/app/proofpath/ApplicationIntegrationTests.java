@@ -38,8 +38,8 @@ class ApplicationIntegrationTests {
 
     @Test
     void rejectsAWriteWithoutACsrfToken() throws Exception {
-        mvc.perform(post("/api/ai/budget")).andExpect(status().isForbidden());
-        mvc.perform(post("/api/ai/budget").with(csrf())).andExpect(status().isMethodNotAllowed());
+        mvc.perform(post("/api/gaps")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/gaps").with(csrf())).andExpect(status().isMethodNotAllowed());
     }
 
     @Test

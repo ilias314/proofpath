@@ -1,10 +1,22 @@
+import { Link } from 'react-router'
 import { PageHeader } from './PageHeader'
+import { primaryButton } from './styles'
 
-export function EmptyState({ title, description }: { title: string; description: string }) {
+interface Props {
+  title: string
+  description: string
+  action?: { to: string; label: string }
+}
+
+export function EmptyState({ title, description, action }: Props) {
   return (
     <>
-      <PageHeader title={title} />
-      <p className="max-w-prose text-muted">{description}</p>
+      <PageHeader title={title} subtitle={description} />
+      {action && (
+        <Link to={action.to} className={primaryButton}>
+          {action.label}
+        </Link>
+      )}
     </>
   )
 }
