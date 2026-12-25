@@ -163,3 +163,8 @@ Built before the flow it measures is considered done. Stored in `eval/`; run by 
 | Documents | 5 profile and posting pairs | No invented facts |
 
 A change of model or prompt reruns the affected set.
+
+## New skills from postings
+
+A technical term the catalog lacks becomes a skill under a fitting category. Extraction alone is too loose for this: it also returns perks, duties and job titles. A term is added only if it is a short name, passes fixed filters, and a second call (`prompts/skill-sorting.txt`) places it in a category. Known skills named inside a longer quote are matched by name, without the model. Terms that keep appearing belong in `catalog/skills.yaml`.
+

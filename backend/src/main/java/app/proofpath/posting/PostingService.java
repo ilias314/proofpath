@@ -44,18 +44,18 @@ class PostingService {
                 .orElseGet(() -> new Saved(postings.save(new Posting(clean, hash)).id(), true)));
     }
 
-    /** A posting that was analysed once is never sent again. */
-    void analyse(UUID id) {
+    /** A posting that was analysed once is only sent again when the user asks for it. */
+    void analyse(UUID id, boolean again) {
         if (!running.add(id)) {
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_RUNNING", "This posting is being analysed.");
         }
         try {
             var posting = transaction.execute(status -> find(id));
-            if (posting.analysed()) {
+            if (posting.analysed() && !again) {
                 return;
             }
             var analysis = analyzer.analyse(posting.rawText());
-            change(id, current -> current.applyAnalysis(analysis));
+            change(id, current -> current.applyAnalysis(withNewSkills(analysis)));
         } finally {
             running.remove(id);
         }
@@ -105,6 +105,16 @@ class PostingService {
 
     void removeRequirement(UUID id, UUID requirementId) {
         change(id, posting -> posting.remove(requirementId));
+    }
+
+    private PostingAnalyzer.Analysis withNewSkills(PostingAnalyzer.Analysis analysis) {
+        var requirements = analysis.requirements().stream()
+                .map(found -> found.newCategory() == null ? found : new PostingAnalyzer.Found(
+                        found.rawText(), catalog.findOrAdd(found.rawText(), found.newCategory()),
+                        found.importance(), null))
+                .toList();
+        return new PostingAnalyzer.Analysis(analysis.title(), analysis.company(), analysis.location(),
+                analysis.language(), requirements, analysis.dropped());
     }
 
     private void resolveElsewhere(String term, UUID skillId) {

@@ -26,7 +26,7 @@ class PostingAnalyzerTest {
 
     @Test
     void dropsQuotesThatAreNotInThePosting() {
-        var result = validate(new ModelRequirement("Kubernetes", null, "must"));
+        var result = validate(new ModelRequirement("Kubernetes", null, "must", null));
 
         assertThat(result.requirements()).isEmpty();
         assertThat(result.dropped()).containsExactly("Kubernetes");
@@ -35,7 +35,7 @@ class PostingAnalyzerTest {
     @Test
     void mergesOneSkillAndKeepsTheHigherImportance() {
         var result = validate(
-                new ModelRequirement("Java 21", "java", "nice"), new ModelRequirement("Java", "java", "must"));
+                new ModelRequirement("Java 21", "java", "nice", null), new ModelRequirement("Java", "java", "must", null));
 
         assertThat(result.requirements()).singleElement()
                 .satisfies(found -> assertThat(found.importance()).isEqualTo(MUST));
@@ -43,7 +43,7 @@ class PostingAnalyzerTest {
 
     @Test
     void treatsAnInventedSlugAsAnUnknownTerm() {
-        var result = validate(new ModelRequirement("COBOL", "cobol", "must"));
+        var result = validate(new ModelRequirement("COBOL", "cobol", "must", null));
 
         assertThat(result.requirements()).singleElement()
                 .satisfies(found -> assertThat(found.skillId()).isNull());
@@ -51,12 +51,46 @@ class PostingAnalyzerTest {
 
     @Test
     void mapsAKnownAliasTheModelMissed() {
-        var result = validate(new ModelRequirement("Docker", null, "nice"));
+        var result = validate(new ModelRequirement("Docker", null, "nice", null));
 
         assertThat(result.requirements()).singleElement().satisfies(found -> {
             assertThat(found.skillId()).isEqualTo(DOCKER.id());
             assertThat(found.importance()).isEqualTo(NICE);
         });
+    }
+
+    @Test
+    void proposesANewSkillOnlyForAShortTechnicalName() {
+        assertThat(validate(new ModelRequirement("COBOL", null, "must", "languages")).requirements())
+                .singleElement()
+                .satisfies(found -> assertThat(found.newCategory()).isEqualTo("Languages"));
+        assertThat(validate(new ModelRequirement("COBOL", null, "must", null)).requirements())
+                .singleElement()
+                .satisfies(found -> assertThat(found.newCategory()).isEqualTo("Other"));
+    }
+
+    @Test
+    void findsEveryKnownSkillNamedInALongerQuote() {
+        assertThat(validate(new ModelRequirement("Docker von Vorteil. Java ist Pflicht.", null, "must", "Tools"))
+                .requirements()).extracting(PostingAnalyzer.Found::skillId)
+                .containsExactlyInAnyOrder(JAVA.id(), DOCKER.id());
+    }
+
+    @Test
+    void leavesOutLanguagesAndSoftSkills() {
+        var text = "Gute Deutschkenntnisse, Teamfähigkeit und moderne Cloud-Konzepte.";
+        var result = PostingAnalyzer.validate(new ModelAnalysis(null, null, null, "de", List.of(
+                new ModelRequirement("Deutschkenntnisse", null, "must", "Other"),
+                new ModelRequirement("Teamfähigkeit", null, "must", "Other"),
+                new ModelRequirement("moderne Cloud-Konzepte", null, "must", "Tools"))), text, List.of(JAVA));
+
+        assertThat(result.requirements()).singleElement()
+                .satisfies(found -> assertThat(found.newCategory()).isNull());
+    }
+
+    @Test
+    void leavesOutTheJobTitle() {
+        assertThat(validate(new ModelRequirement("Werkstudent", null, "must", "Other")).requirements()).isEmpty();
     }
 
     @Test

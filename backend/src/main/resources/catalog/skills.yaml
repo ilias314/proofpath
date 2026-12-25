@@ -311,3 +311,83 @@
   name: "HTML and CSS"
   category: Frontend
   aliases: ["html", "css", "html5", "css3"]
+- slug: active-directory
+  name: "Active Directory"
+  category: Systems and networks
+  aliases: ["active directory domain services"]
+- slug: group-policy
+  name: "Group Policy"
+  category: Systems and networks
+  aliases: ["gpo", "group policies", "gruppenrichtlinien", "gruppenrichtlinien (gpo)"]
+- slug: windows-server
+  name: "Windows Server"
+  category: Systems and networks
+  aliases: ["windows-server"]
+- slug: virtualisation
+  name: "Virtualisation"
+  category: Systems and networks
+  aliases: ["virtualization", "virtualisierung", "virtualisierungstechnologien"]
+- slug: vmware
+  name: "VMware"
+  category: Systems and networks
+  aliases: ["vsphere", "vmware vsphere"]
+- slug: backup-recovery
+  name: "Backup and recovery"
+  category: Systems and networks
+  aliases: ["backup", "datensicherung", "backup und recovery", "backup- und recovery-lösungen"]
+- slug: microsoft-365
+  name: "Microsoft 365"
+  category: Microsoft 365
+  aliases: ["m365", "office 365", "microsoft-365"]
+- slug: exchange-online
+  name: "Exchange Online"
+  category: Microsoft 365
+  aliases: ["microsoft exchange"]
+- slug: sharepoint-online
+  name: "SharePoint Online"
+  category: Microsoft 365
+  aliases: ["sharepoint"]
+- slug: microsoft-teams
+  name: "Microsoft Teams"
+  category: Microsoft 365
+  aliases: []
+- slug: entra-id
+  name: "Entra ID"
+  category: Microsoft 365
+  aliases: ["microsoft entra id", "azure ad", "azure active directory"]
+- slug: keycloak
+  name: "Keycloak"
+  category: Security
+  aliases: []
+- slug: iam
+  name: "Identity and access management"
+  category: Security
+  aliases: ["iam", "identity and access management", "identity and access management (iam)"]
+- slug: encryption
+  name: "Encryption"
+  category: Security
+  aliases: ["verschlüsselung", "encryption at rest"]
+- slug: access-control
+  name: "Access control"
+  category: Security
+  aliases: ["zugriffskontrollen", "zugriffskontrolle", "berechtigungskonzepte"]
+- slug: jakarta-ee
+  name: "Jakarta EE"
+  category: Java ecosystem
+  aliases: ["java ee"]
+- slug: typo3
+  name: "TYPO3"
+  category: Tools
+  aliases: []
+- slug: cms
+  name: "Content management systems"
+  category: Tools
+  aliases: ["cms", "content-management-systeme", "content-management-systeme (cms)"]
+- slug: dam
+  name: "Digital asset management"
+  category: Tools
+  aliases: ["digital asset management (dam)"]
+- slug: safe-framework
+  name: "Scaled Agile Framework (SAFe)"
+  category: Practices
+  aliases: ["scaled agile framework", "scaled agile"]

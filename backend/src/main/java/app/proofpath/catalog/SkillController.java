@@ -28,7 +28,7 @@ class SkillController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     Created add(@Valid @RequestBody NewSkill body) {
-        var skill = catalog.addUserSkill(body.name());
+        var skill = catalog.addUserSkill(body.name(), "Other");
         return new Created(skill.slug(), skill.name());
     }
 }

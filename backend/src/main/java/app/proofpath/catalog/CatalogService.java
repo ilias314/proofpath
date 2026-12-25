@@ -66,9 +66,19 @@ public class CatalogService {
         }
     }
 
+    /** A skill found in a posting. A name the catalog already knows returns that skill. */
+    @Transactional
+    public UUID findOrAdd(String name, String category) {
+        return aliases.findAll().stream()
+                .filter(known -> known.alias().equals(normalise(name)))
+                .map(SkillAlias::skillId)
+                .findFirst()
+                .orElseGet(() -> addUserSkill(name, category).id());
+    }
+
     /** Adds a skill the catalog does not have yet. */
     @Transactional
-    public SkillView addUserSkill(String name) {
+    public SkillView addUserSkill(String name, String category) {
         String clean = name.strip();
         String alias = normalise(clean);
         if (alias.isEmpty() || alias.length() > MAX_ALIAS_LENGTH) {
@@ -82,7 +92,7 @@ public class CatalogService {
                 .replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
         var skill = skills.save(new Skill(
                 "user-" + base + "-" + UUID.randomUUID().toString().substring(0, 8),
-                clean, "Added by you", SkillSource.user));
+                clean, category, SkillSource.user));
         aliases.save(new SkillAlias(skill.id(), alias, SkillSource.user));
         return view(skill, List.of(alias));
     }

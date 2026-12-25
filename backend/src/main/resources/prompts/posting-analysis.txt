@@ -7,9 +7,11 @@ Return:
 - language: "de" or "en", the main language of the posting.
 - requirements: one entry for each technical skill, tool, method or computer science topic the posting asks the applicant to have or want to learn.
   - rawText: the shortest exact quote from the posting that names it, copied character for character. For "Erfahrung mit Java und Spring Boot" the two entries are "Java" and "Spring Boot".
+    One entry names one thing. For "Microsoft 365, insbesondere Exchange Online und Entra ID" the three entries are "Microsoft 365", "Exchange Online" and "Entra ID".
+  - category: where the skill belongs, exactly one of: {categories}. Use null when it is not a technical skill.
   - slug: the id of the matching skill in the catalog below, or null when no skill in the catalog means the same thing. Do not map to a merely related skill.
   - importance: "must" for required or expected skills, "nice" for skills described as a plus, optional or "von Vorteil".
 
-Leave out degrees, enrolment, spoken languages, soft skills, benefits and tasks that name no skill.
+Leave out the job title, degrees, enrolment, spoken languages, soft skills, benefits and tasks that name no skill.
 
 Catalog (id: names):

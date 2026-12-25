@@ -84,6 +84,15 @@ class PostingFlowIntegrationTests {
                  "usage":{"input_tokens":2000,"output_tokens":400}}""".formatted(escaped, stopReason))));
     }
 
+    private static void sortWith(String text) {
+        CLAUDE.stubFor(post(urlEqualTo("/v1/messages"))
+                .withRequestBody(com.github.tomakehurst.wiremock.client.WireMock.containing("You sort phrases"))
+                .willReturn(okJson("""
+                        {"id":"msg_2","type":"message","role":"assistant","model":"claude-haiku-5-5",
+                         "content":[{"type":"text","text":"%s"}],"stop_reason":"end_turn","stop_sequence":null,
+                         "usage":{"input_tokens":200,"output_tokens":40}}""".formatted(text.replace("\"", "\\\"")))));
+    }
+
     private ResultActions send(MockHttpServletRequestBuilder request, String json) throws Exception {
         return mvc.perform(request.with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json));
     }
@@ -105,6 +114,7 @@ class PostingFlowIntegrationTests {
     @Test
     void analysesOnceValidatesTheAnswerAndScoresIt() throws Exception {
         answerWith(ANSWER, "end_turn");
+        sortWith("{\"items\":[{\"phrase\":\"Quarkus\",\"category\":\"none\"}]}");
         send(put("/api/skills/java/level"), "{\"level\":\"TESTED\"}").andExpect(status().isNoContent());
         String id = savePosting();
 
@@ -117,11 +127,30 @@ class PostingFlowIntegrationTests {
                 .andExpect(jsonPath("$.summary.readiness.unmapped").value(1));
         send(postTo("/api/postings/" + id + "/analysis"), "").andExpect(status().isOk());
 
-        CLAUDE.verify(1, postRequestedFor(urlEqualTo("/v1/messages")).withHeader("Authorization", equalTo("Bearer test-key")));
-        var sent = CLAUDE.getAllServeEvents().getFirst().getRequest().getBodyAsString();
+        CLAUDE.verify(2, postRequestedFor(urlEqualTo("/v1/messages")).withHeader("Authorization", equalTo("Bearer test-key")));
+        var sent = CLAUDE.getAllServeEvents().getLast().getRequest().getBodyAsString();
         assertThat(sent).contains("claude-haiku-5-5", "json_schema", "<posting>");
         assertThat(jdbc.queryForObject("select sum(cost_usd) from ai_call_log", java.math.BigDecimal.class))
-                .isEqualByComparingTo("0.0004");
+                .isEqualByComparingTo("0.00044");
+    }
+
+    @Test
+    void addsATechnicalTermTheCatalogLacksAndKeepsEditsWhenAnalysedAgain() throws Exception {
+        answerWith(ANSWER, "end_turn");
+        sortWith("{\"items\":[{\"phrase\":\"Quarkus\",\"category\":\"Tools\"}]}");
+        String id = savePosting();
+
+        send(postTo("/api/postings/" + id + "/analysis"), "")
+                .andExpect(jsonPath("$.summary.readiness.unmapped").value(0));
+        send(postTo("/api/postings/" + id + "/analysis?again=true"), "")
+                .andExpect(jsonPath("$.requirements.length()").value(4));
+
+        assertThat(jdbc.queryForObject("select category from skill where name = 'Quarkus'", String.class))
+                .isEqualTo("Tools");
+        assertThat(jdbc.queryForObject("select count(*) from skill where name = 'Quarkus'", Long.class))
+                .isEqualTo(1);
+        jdbc.update("delete from requirement");
+        jdbc.update("delete from skill where name = 'Quarkus'");
     }
 
     @Test

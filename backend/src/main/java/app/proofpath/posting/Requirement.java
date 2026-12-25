@@ -76,6 +76,10 @@ class Requirement {
         return importance;
     }
 
+    boolean editedByUser() {
+        return editedByUser;
+    }
+
     MappingStatus status() {
         return status;
     }

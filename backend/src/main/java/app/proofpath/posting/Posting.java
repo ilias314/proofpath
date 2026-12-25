@@ -1,5 +1,6 @@
 package app.proofpath.posting;
 
+import app.proofpath.catalog.CatalogService;
 import app.proofpath.common.ApiException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -61,17 +62,22 @@ class Posting {
         this.foundAt = Instant.now();
     }
 
-    /** Keeps requirements the user already added by hand. */
+    /** Replaces what a model extracted before. What the user added or corrected stays. */
     void applyAnalysis(PostingAnalyzer.Analysis analysis) {
-        this.title = analysis.title();
-        this.company = analysis.company();
+        requirements.removeIf(requirement -> !requirement.editedByUser());
+        this.title = title == null ? analysis.title() : title;
+        this.company = company == null ? analysis.company() : company;
         this.location = analysis.location();
         this.language = analysis.language();
         this.droppedTerms = analysis.dropped().isEmpty() ? null : String.join("\n", analysis.dropped());
         this.analysedAt = Instant.now();
         var takenSkills = requirements.stream().map(Requirement::skillId).filter(java.util.Objects::nonNull).toList();
+        var takenTerms = requirements.stream()
+                .map(requirement -> CatalogService.normalise(requirement.rawText()))
+                .toList();
         analysis.requirements().stream()
                 .filter(found -> found.skillId() == null || !takenSkills.contains(found.skillId()))
+                .filter(found -> !takenTerms.contains(CatalogService.normalise(found.rawText())))
                 .forEach(found -> requirements.add(
                         new Requirement(found.rawText(), found.skillId(), found.importance(), false)));
     }
