@@ -31,7 +31,8 @@ export function SettingsPage() {
     <>
       <PageHeader title="Settings" />
 
-      <section className={`${panel} mb-4 max-w-2xl`} aria-labelledby="spend-heading">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <section className={panel} aria-labelledby="spend-heading">
         <h2 id="spend-heading" className={`${heading} mb-4`}>
           AI
         </h2>
@@ -101,7 +102,7 @@ export function SettingsPage() {
         )}
       </section>
 
-      <section className={`${panel} max-w-2xl`} aria-labelledby="appearance-heading">
+      <section className={panel} aria-labelledby="appearance-heading">
         <h2 id="appearance-heading" className={`${heading} mb-4`}>
           Appearance
         </h2>
@@ -126,6 +127,7 @@ export function SettingsPage() {
           </select>
         </label>
       </section>
+      </div>
     </>
   )
 }

@@ -18,14 +18,55 @@ function stubBudget(response: Response) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response))
 }
 
-describe('navigation', () => {
-  it('starts on Today and moves between pages', async () => {
+function stubApi(levels: (string | null)[]) {
+  const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+    if (init?.method === 'PUT') {
+      return Promise.resolve(new Response(null, { status: 204 }))
+    }
+    if (url === '/api/skills') {
+      return Promise.resolve(
+        Response.json(
+          levels.map((level) => ({ slug: 'java', name: 'Java', category: 'Languages', level })),
+        ),
+      )
+    }
+    return Promise.resolve(
+      Response.json(url === '/api/gaps' ? { targets: [], skills: [] } : []),
+    )
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+describe('home', () => {
+  it('points a new user to the first step', async () => {
+    stubApi([null])
     renderAt('/')
-    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('link', { name: 'Applications' }))
+    expect(await screen.findByRole('link', { name: 'Add skills' })).toHaveAttribute(
+      'href',
+      '/profile',
+    )
+  })
 
-    expect(screen.getByRole('heading', { name: 'Applications' })).toBeInTheDocument()
+  it('moves on once a skill is set', async () => {
+    stubApi(['TESTED'])
+    renderAt('/')
+
+    expect(await screen.findByRole('link', { name: 'Add a posting' })).toBeInTheDocument()
+  })
+})
+
+describe('skills', () => {
+  it('adds a skill with one click, at the chosen level', async () => {
+    const fetchMock = stubApi([null])
+    renderAt('/profile')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Java' }))
+
+    const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')
+    expect(put?.[0]).toBe('/api/skills/java/level')
+    expect(put?.[1]?.body).toBe('{"level":"TESTED"}')
   })
 })
 

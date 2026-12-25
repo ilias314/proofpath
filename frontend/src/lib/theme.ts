@@ -9,7 +9,8 @@ export function isTheme(value: unknown): value is Theme {
 
 export function storedTheme(): Theme {
   const value = localStorage.getItem(STORAGE_KEY)
-  return isTheme(value) ? value : 'system'
+  // Black is the default look; "system" and "light" remain choices in Settings.
+  return isTheme(value) ? value : 'dark'
 }
 
 /** "system" removes the attribute so the CSS media query decides. */

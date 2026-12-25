@@ -56,6 +56,37 @@ describe('posting page', () => {
   })
 })
 
+describe('adding a posting', () => {
+  it('saves, analyses and opens it, keeping the reason when analysis fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url.endsWith('/analysis')) {
+          return Promise.resolve(
+            Response.json({ code: 'AI_UNAVAILABLE', detail: 'Ollama did not answer.' }, { status: 502 }),
+          )
+        }
+        if (init?.method === 'POST') {
+          return Promise.resolve(Response.json({ id: 'p1' }, { status: 201 }))
+        }
+        return Promise.resolve(Response.json(url === '/api/postings/p1' ? detail : []))
+      }),
+    )
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/postings'] })} />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.type(screen.getByLabelText('New posting'), 'Java '.repeat(12))
+    await userEvent.click(screen.getByRole('button', { name: 'Add and analyse' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ollama did not answer.')
+    expect(screen.getByRole('heading', { name: 'Backend internship' })).toBeInTheDocument()
+  })
+})
+
 describe('posting source', () => {
   it('highlights quotes across line breaks and treats markup as text', () => {
     const { container } = render(

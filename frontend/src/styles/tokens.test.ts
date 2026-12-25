@@ -40,6 +40,17 @@ describe.each([':root', ":root[data-theme='dark']"])('tokens in %s', (selector) 
   )
 })
 
+describe.each([':root', ":root[data-theme='dark']"])('pairs in %s', (selector) => {
+  const theme = tokens(selector)
+
+  it.each([
+    ['railtext', 'rail'],
+    ['ink', 'mark'],
+  ])('%s on %s meets WCAG AA', (front, behind) => {
+    expect(contrast(theme[front] ?? '', theme[behind] ?? '')).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
 it('uses the same dark palette for the system setting and the manual override', () => {
   expect(tokens(':root:not([data-theme=\'light\'])')).toEqual(tokens(":root[data-theme='dark']"))
 })

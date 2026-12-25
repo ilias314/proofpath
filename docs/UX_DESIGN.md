@@ -2,24 +2,29 @@
 
 ## 1. Direction
 
-Calm, precise and fast, in the class of Linear and Things. The interface answers one question first: **what should I do now?** Text and spacing carry the hierarchy; cards, colour and motion are used sparingly. No gradients, no mascots, no confetti.
+The interface answers one question first: **what should I do now?** Its idea comes from the task: a student highlights what a posting asks for, then proves each item. Yellow highlighter marks what is asked, green marks what can be shown. No gradients, no mascots, no confetti.
 
 ## 2. Navigation
 
-A frosted top bar with the name on the left and the sections on the right. Below 768 px the sections move to a bar at the bottom. Content sits in one centred column, at most 1024 px wide, with large page headlines.
+A black rail with icons and labels; below 768 px a bar at the bottom. Five entries, and a page appears in the menu only once it does something.
 
 ```text
-Today          (start page)
-Gaps
-Postings       (list, search, report)
-Applications
-Profile        (facts, skills and evidence, interview)
-Settings       (AI key status, spend and cap, data export and deletion)
+Home        (the next step: add skills, add a posting, choose a target; then progress)
+Postings    (paste, add and analyse in one action, report)
+Gaps        (what targets ask for, with the level editable in place)
+My skills   (your skills, then one-click adding)
+Settings    (AI status, spend and cap, appearance)
 ```
 
-Documents are opened from a posting or application, not from a separate section. `Ctrl+K` opens a command menu (go to, paste posting, start quiz) from milestone 8.
+Today (daily plan) and Applications return to the menu with their milestones.
+
+**Rules.** Each screen has one primary action. A level can be set wherever a skill is shown. Correction controls stay behind "Edit". Terms outside the skill list are collapsed.
+
+**Layout.** The menu and content sit together in one centred column at most 1152 px wide. Screens use two columns from 1024 px where there is enough to fill them.
 
 ## 3. Screens
+
+The Today, Applications, Proof and posting search sketches below are for later milestones.
 
 ### Today
 ```text
@@ -58,26 +63,29 @@ A focused, single-column view without the sidebar. One question at a time for qu
 
 | Token | Light | Dark |
 |---|---|---|
-| Background | `#F5F5F7` | `#000000` |
-| Surface | `#FFFFFF` | `#1C1C1E` |
-| Border | `#D2D2D7` | `#38383A` |
-| Text | `#1D1D1F` | `#F5F5F7` |
-| Muted text | `#6E6E73` | `#98989D` |
-| Accent | `#0066CC` | `#2997FF` |
-| Positive | `#1A7F4B` | `#4CC38A` |
-| Warning | `#9A5B00` | `#E2A53F` |
-| Danger | `#C4362C` | `#FF7A70` |
+| Background | `#F4F4F4` | `#000000` |
+| Surface | `#FFFFFF` | `#111111` |
+| Border | `#D6D6D6` | `#2B2B2B` |
+| Text | `#111111` | `#F2F2F2` |
+| Muted text | `#575757` | `#A3A3A3` |
+| Accent | `#2A48D6` | `#93A7FF` |
+| Positive | `#0D6E55` | `#4FD1A5` |
+| Warning | `#855000` | `#F0B44C` |
+| Danger | `#B3261E` | `#FF8A80` |
+| Menu rail | `#000000` | `#000000` |
+| Rail text | `#C4C4C4` | `#BDBDBD` |
+| Highlighter | `#FFD84D` | `#FFD84D` |
 
 `tokens.test.ts` checks text colours against WCAG AA.
 
-- **Type:** the Apple system font where the device has it, otherwise the bundled Inter. No external font requests. Body 15, section headings 20, page headings 36 to 48, the readiness score 60 to 72. Tabular numbers for scores and times.
+- **Type:** Bricolage Grotesque for headings, Atkinson Hyperlegible Next for reading. Both are bundled, with no external font requests. Body 16.
 - **Spacing:** 4 px base: 4, 8, 12, 16, 24, 32, 48.
-- **Radius:** pill buttons, 12 px inputs, 16 px panels.
-- **Elevation:** panels differ from the page by colour alone. No borders or shadows on panels. Shadow only for menus and dialogs.
-- **Motion:** 120–180 ms, ease-out, only to show change; disabled under `prefers-reduced-motion`.
-- **Theme:** follows the system, with a manual override.
+- **Radius:** 8 px controls, 12 px panels.
+- **Elevation:** a 1 px border. Shadow only for menus and dialogs.
+- **Motion:** 150 ms, ease-out, only to show change; disabled under `prefers-reduced-motion`.
+- **Theme:** black (dark) by default; light and follow-the-system are choices in Settings.
 
-Skill levels are shown by label and shape, never colour alone: claimed (outline), tested (half filled), demonstrated (filled).
+Skill levels are shown by label and shape, never colour alone.
 
 ## 5. Components
 

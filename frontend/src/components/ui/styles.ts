@@ -1,14 +1,14 @@
-export const panel = 'rounded-2xl bg-surface p-6 md:p-8'
+export const panel = 'rounded-xl border border-border bg-surface p-4 md:p-5'
 export const heading = 'text-xl font-semibold'
-export const list = 'divide-y divide-border/60'
+export const list = 'divide-y divide-border'
 
 export const control =
-  'min-h-10 rounded-xl border border-border bg-surface px-3 text-text placeholder:text-muted'
+  'min-h-11 rounded-lg border border-border bg-surface px-3 text-text placeholder:text-muted'
 
-const pill =
-  'inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-5 font-medium disabled:cursor-default disabled:opacity-40'
-export const primaryButton = `${pill} bg-accent text-bg hover:opacity-90`
-export const button = `${pill} bg-text/6 text-text hover:bg-text/12`
+const block =
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-5 font-semibold disabled:cursor-default disabled:opacity-45'
+export const primaryButton = `${block} bg-accent text-surface hover:bg-accent/85`
+export const button = `${block} border border-border bg-surface text-text hover:border-accent hover:text-accent`
 /** A text-only action, for rows that would otherwise fill up with buttons. */
 export const linkButton =
-  'inline-flex min-h-10 cursor-pointer items-center rounded-full text-accent hover:underline disabled:cursor-default disabled:opacity-40'
+  'inline-flex min-h-11 cursor-pointer items-center text-accent underline-offset-4 hover:underline disabled:cursor-default disabled:opacity-45'
