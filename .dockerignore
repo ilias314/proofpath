@@ -1,0 +1,11 @@
+**
+!backend/.mvn
+!backend/mvnw
+!backend/pom.xml
+!backend/src
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.ts
+!frontend/tsconfig.json
+!frontend/src
