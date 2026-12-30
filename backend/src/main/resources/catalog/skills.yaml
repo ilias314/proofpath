@@ -391,3 +391,11 @@
   name: "Scaled Agile Framework (SAFe)"
   category: Practices
   aliases: ["scaled agile framework", "scaled agile"]
+- slug: quarkus
+  name: "Quarkus"
+  category: Java ecosystem
+  aliases: []
+- slug: firewalls
+  name: "Firewalls"
+  category: Systems and networks
+  aliases: ["firewall"]

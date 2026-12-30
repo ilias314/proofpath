@@ -6,6 +6,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.status;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -70,7 +71,7 @@ class OllamaIntegrationTests {
                  "done_reason":"stop","prompt_eval_count":1500,"eval_count":120}""")));
 
         send("/api/postings/" + savePosting() + "/analysis", "")
-                .andExpect(jsonPath("$.requirements[0].skillSlug").value("java"));
+                .andExpect(jsonPath("$.requirements[*].skillSlug", containsInAnyOrder("java", "docker")));
 
         var sent = OLLAMA.getAllServeEvents().getFirst().getRequest().getBodyAsString();
         assertThat(sent).contains("qwen2.5-coder:7b", "\"additionalProperties\":false", "num_ctx");

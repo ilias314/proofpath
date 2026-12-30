@@ -1,4 +1,4 @@
-// Scores posting analysis against the labelled files in eval/postings. Makes paid API calls.
+// Scores posting analysis against the labelled files in eval/postings. Calls the AI provider the app is set to; free with Ollama.
 import { readdirSync, readFileSync } from 'node:fs'
 
 const base = process.argv[2] ?? 'http://localhost:8420'
@@ -8,7 +8,7 @@ const first = await fetch(`${base}/api/ai/budget`)
 const token = /XSRF-TOKEN=([^;]+)/.exec(first.headers.get('set-cookie') ?? '')?.[1]
 if (!token) throw new Error('No CSRF cookie received. Is the app running?')
 const ai = await first.json()
-if (!ai.ready) throw new Error('No API key is set in the app.')
+if (!ai.ready) throw new Error('The AI provider is not ready. With Claude, set an API key.')
 console.log(`Evaluating ${ai.provider} / ${ai.model}`)
 
 async function call(method, path, body) {
@@ -26,7 +26,7 @@ let correct = 0
 let found = 0
 let expected = 0
 
-for (const file of readdirSync(directory).filter((name) => name.endsWith('.json'))) {
+for (const file of readdirSync(directory).filter((name) => name.endsWith('.json') && !name.startsWith('example-'))) {
   const { text, skills } = JSON.parse(readFileSync(new URL(file, directory), 'utf8'))
   const saved = await call('POST', '/api/postings', { text })
   if (saved.status !== 201) {

@@ -89,6 +89,26 @@ class PostingAnalyzerTest {
     }
 
     @Test
+    void leavesOutDegreeSubjects() {
+        var text = "Studium der Informatik oder Elektrotechnik.";
+        var result = PostingAnalyzer.validate(new ModelAnalysis(null, null, null, "de", List.of(
+                new ModelRequirement("Informatik", null, "must", "Other"),
+                new ModelRequirement("Elektrotechnik", null, "must", "Other"))), text, List.of(JAVA));
+
+        assertThat(result.requirements()).isEmpty();
+    }
+
+    @Test
+    void findsAPlainlyNamedSkillTheModelSkipped() {
+        var result = PostingAnalyzer.addNamed(
+                validate(new ModelRequirement("Java", "java", "nice", null)), TEXT, List.of(JAVA, DOCKER));
+
+        assertThat(result.requirements()).extracting(PostingAnalyzer.Found::skillId)
+                .containsExactly(JAVA.id(), DOCKER.id());
+        assertThat(result.requirements().getFirst().importance()).isEqualTo(NICE);
+    }
+
+    @Test
     void leavesOutTheJobTitle() {
         assertThat(validate(new ModelRequirement("Werkstudent", null, "must", "Other")).requirements()).isEmpty();
     }

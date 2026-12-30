@@ -40,7 +40,9 @@ class PostingAnalyzer {
     /** Spoken languages and soft skills, which the model is told to leave out and sometimes does not. */
     private static final Pattern LEFT_OUT = Pattern.compile(
             "^(deutsch|englisch|german|english)\\b|deutschkenntnis|englischkenntnis|sprachkenntnis|teamfähig|teamwork|kommunikation|communication"
-                    + "|orientierung|arbeitsweise|motivation");
+                    + "|orientierung|arbeitsweise|motivation"
+                    // Degree subjects, which name what someone studied and not a skill.
+                    + "|^(wirtschafts)?informatik$|^(elektrotechnik|mechatronik|maschinenbau)$");
     /** Words that show a phrase describes people or duties, so it must not become a skill. */
     private static final Pattern NOT_A_SKILL = Pattern.compile(
             "teams\\b|bereich|provider|dienstleister|anforderung|vorgabe|kenntnis|erfahrung");
@@ -81,6 +83,8 @@ class PostingAnalyzer {
     Analysis analyse(String postingText) {
         var skills = catalog.activeSkills();
         var system = instructions.replace("{categories}", String.join(", ", categories(skills))) + skills.stream()
+                // Skills added from postings are matched by name only: offered here, the model picks them at random.
+                .filter(skill -> !skill.slug().startsWith("user-"))
                 .map(skill -> skill.slug() + ": " + String.join(", ", skill.aliases()))
                 .collect(Collectors.joining("\n"));
         // A posting cannot close the data block early.
@@ -88,7 +92,7 @@ class PostingAnalyzer {
         var answer = ai.generate(
                 new LlmRequest("posting-analysis", ai.postingModel(), system, input, MAX_TOKENS, Effort.LOW),
                 ModelAnalysis.class);
-        return sorted(validate(answer, postingText, skills), categories(skills));
+        return sorted(addNamed(validate(answer, postingText, skills), postingText, skills), categories(skills));
     }
 
     /**
@@ -176,6 +180,23 @@ class PostingAnalyzer {
         return new Analysis(title, clean(answer.company()), clean(answer.location()),
                 "de".equalsIgnoreCase(answer.language()) ? "de" : "en",
                 List.copyOf(kept.values()), List.copyOf(dropped));
+    }
+
+    /**
+     * The model skips skills that are written out plainly, mostly in task lists, so every name the
+     * catalog knows is also searched for in the whole posting. What the model found comes first.
+     */
+    static Analysis addNamed(Analysis analysis, String postingText, List<SkillView> skills) {
+        String text = postingText.strip().replaceAll("\\s+", " ");
+        var known = analysis.requirements().stream().map(Found::skillId).collect(Collectors.toSet());
+        var requirements = new ArrayList<>(analysis.requirements());
+        namedInside(text, CatalogService.normalise(text), skills).forEach((id, name) -> {
+            if (!known.contains(id)) {
+                requirements.add(new Found(name, id, Importance.MUST, null));
+            }
+        });
+        return new Analysis(analysis.title(), analysis.company(), analysis.location(), analysis.language(),
+                List.copyOf(requirements), analysis.dropped());
     }
 
     private static void keep(Map<Object, Found> kept, Object id, Found found) {

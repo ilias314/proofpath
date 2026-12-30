@@ -166,5 +166,5 @@ A change of model or prompt reruns the affected set.
 
 ## New skills from postings
 
-A technical term the catalog lacks becomes a skill under a fitting category. Extraction alone is too loose for this: it also returns perks, duties and job titles. A term is added only if it is a short name, passes fixed filters, and a second call (`prompts/skill-sorting.txt`) places it in a category. Known skills named inside a longer quote are matched by name, without the model. Terms that keep appearing belong in `catalog/skills.yaml`.
+A technical term the catalog lacks becomes a skill under a fitting category. Extraction alone is too loose for this: it also returns perks, duties and job titles. A term is added only if it is a short name, passes fixed filters, and a second call (`prompts/skill-sorting.txt`) places it in a category. Known skills named anywhere in the posting are matched by name, without the model, and count as required unless the model said otherwise. Skills added this way are not offered to the model, which would pick them at random. Terms that keep appearing belong in `catalog/skills.yaml`.
 

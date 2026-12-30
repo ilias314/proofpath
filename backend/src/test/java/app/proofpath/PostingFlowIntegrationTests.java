@@ -44,7 +44,7 @@ class PostingFlowIntegrationTests {
 
     private static final String TEXT = """
             Backend internship at Example GmbH in Berlin. You know Java and Spring Boot.
-            Docker is a plus. Knowledge of Quarkus is welcome.""";
+            Docker is a plus. Knowledge of Micronaut is welcome.""";
 
     private static final String ANSWER = """
             {"title":"Backend internship","company":"Example GmbH","location":"Berlin","language":"en",
@@ -52,7 +52,7 @@ class PostingFlowIntegrationTests {
                {"rawText":"Java","slug":"java","importance":"must"},
                {"rawText":"Spring Boot","slug":"spring-boot","importance":"must"},
                {"rawText":"Docker","slug":"docker","importance":"nice"},
-               {"rawText":"Quarkus","slug":null,"importance":"nice"},
+               {"rawText":"Micronaut","slug":null,"importance":"nice"},
                {"rawText":"Kubernetes","slug":"kubernetes","importance":"must"}]}""";
 
     @DynamicPropertySource
@@ -114,7 +114,7 @@ class PostingFlowIntegrationTests {
     @Test
     void analysesOnceValidatesTheAnswerAndScoresIt() throws Exception {
         answerWith(ANSWER, "end_turn");
-        sortWith("{\"items\":[{\"phrase\":\"Quarkus\",\"category\":\"none\"}]}");
+        sortWith("{\"items\":[{\"phrase\":\"Micronaut\",\"category\":\"none\"}]}");
         send(put("/api/skills/java/level"), "{\"level\":\"TESTED\"}").andExpect(status().isNoContent());
         String id = savePosting();
 
@@ -137,7 +137,7 @@ class PostingFlowIntegrationTests {
     @Test
     void addsATechnicalTermTheCatalogLacksAndKeepsEditsWhenAnalysedAgain() throws Exception {
         answerWith(ANSWER, "end_turn");
-        sortWith("{\"items\":[{\"phrase\":\"Quarkus\",\"category\":\"Tools\"}]}");
+        sortWith("{\"items\":[{\"phrase\":\"Micronaut\",\"category\":\"Tools\"}]}");
         String id = savePosting();
 
         send(postTo("/api/postings/" + id + "/analysis"), "")
@@ -145,12 +145,12 @@ class PostingFlowIntegrationTests {
         send(postTo("/api/postings/" + id + "/analysis?again=true"), "")
                 .andExpect(jsonPath("$.requirements.length()").value(4));
 
-        assertThat(jdbc.queryForObject("select category from skill where name = 'Quarkus'", String.class))
+        assertThat(jdbc.queryForObject("select category from skill where name = 'Micronaut'", String.class))
                 .isEqualTo("Tools");
-        assertThat(jdbc.queryForObject("select count(*) from skill where name = 'Quarkus'", Long.class))
+        assertThat(jdbc.queryForObject("select count(*) from skill where name = 'Micronaut'", Long.class))
                 .isEqualTo(1);
         jdbc.update("delete from requirement");
-        jdbc.update("delete from skill where name = 'Quarkus'");
+        jdbc.update("delete from skill where name = 'Micronaut'");
     }
 
     @Test
@@ -166,13 +166,13 @@ class PostingFlowIntegrationTests {
         String id = savePosting();
         var body = send(postTo("/api/postings/" + id + "/analysis"), "")
                 .andReturn().getResponse().getContentAsString();
-        String quarkus = JsonPath.<java.util.List<String>>read(body,
-                "$.requirements[?(@.rawText == 'Quarkus')].id").getFirst();
+        String micronaut = JsonPath.<java.util.List<String>>read(body,
+                "$.requirements[?(@.rawText == 'Micronaut')].id").getFirst();
 
-        send(patch("/api/postings/" + id + "/requirements/" + quarkus), "{\"skillSlug\":\"spring\"}")
+        send(patch("/api/postings/" + id + "/requirements/" + micronaut), "{\"skillSlug\":\"spring\"}")
                 .andExpect(jsonPath("$.summary.readiness.unmapped").value(0));
 
-        assertThat(jdbc.queryForObject("select source from skill_alias where alias = 'quarkus'", String.class))
+        assertThat(jdbc.queryForObject("select source from skill_alias where alias = 'micronaut'", String.class))
                 .isEqualTo("user");
     }
 
